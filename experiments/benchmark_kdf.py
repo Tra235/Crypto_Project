@@ -11,6 +11,7 @@ RUNS = 3
 
 
 def average_seconds(fn) -> float:
+    fn()  # warm-up run, not timed
     times = []
     for _ in range(RUNS):
         start = time.perf_counter()
