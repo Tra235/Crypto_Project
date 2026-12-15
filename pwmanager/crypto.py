@@ -52,3 +52,20 @@ def decrypt(key: bytes, nonce: bytes, ciphertext: bytes, aad: bytes | None = Non
     nonce, ciphertext, or aad was modified.
     """
     return AESGCM(key).decrypt(nonce, ciphertext, aad)
+
+VAULT_KEY_LENGTH = 32   # 256-bit random key that encrypts the actual data
+
+
+def generate_vault_key() -> bytes:
+    """Return a fresh random vault key."""
+    return os.urandom(VAULT_KEY_LENGTH)
+
+
+def wrap_key(kek: bytes, vault_key: bytes, aad: bytes | None = None) -> tuple[bytes, bytes]:
+    """Encrypt the vault key with the KEK. Returns (nonce, wrapped_key)."""
+    return encrypt(kek, vault_key, aad)
+
+
+def unwrap_key(kek: bytes, nonce: bytes, wrapped_key: bytes, aad: bytes | None = None) -> bytes:
+    """Decrypt the vault key. Raises InvalidTag if the KEK or aad is wrong."""
+    return decrypt(kek, nonce, wrapped_key, aad)
