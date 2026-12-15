@@ -137,11 +137,21 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("site")
     p.add_argument("-u", "--username", default=None)
     p.set_defaults(func=cmd_delete)
-
+    sub.add_parser("passwd", help="change the master password").set_defaults(func=cmd_passwd)
     return parser
 
 
 def main():
     args = build_parser().parse_args()
     args.func(args)
-    
+
+def cmd_passwd(args):
+    if not os.path.exists(args.vault):
+        sys.exit(f"No vault found at '{args.vault}'. Run 'init' first.")
+    old = getpass.getpass("Current master password: ")
+    new = prompt_new_master()
+    try:
+        vault.change_master_password(args.vault, old, new)
+    except InvalidTag:
+        sys.exit("Unlock failed: wrong master password or the vault file was modified.")
+    print("Master password changed.")

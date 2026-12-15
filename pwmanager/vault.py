@@ -102,3 +102,30 @@ def save_entries(path, vault_key: bytes, entries: list) -> None:
     nonce, ct = crypto.encrypt(vault_key, json.dumps(entries).encode("utf-8"), aad)
     vault["data"] = {"nonce": _b64e(nonce), "ciphertext": _b64e(ct)}
     _write_atomic(path, vault)
+
+def change_master_password(path, old_password: str, new_password: str) -> None:
+    """Re-wrap the vault key under a new master password and a new salt.
+
+    Raises cryptography.exceptions.InvalidTag if old_password is wrong.
+    """
+    vault_key, entries = unlock_vault(path, old_password)
+    vault = _read(path)
+
+    new_salt = crypto.generate_salt()
+    kdf = {
+        "algorithm": "argon2id",
+        "salt": _b64e(new_salt),
+        "time_cost": crypto.TIME_COST,
+        "memory_cost": crypto.MEMORY_COST,
+        "parallelism": crypto.PARALLELISM,
+    }
+    aad = _header_aad(vault["version"], kdf)
+
+    new_kek = crypto.derive_key(new_password, new_salt)
+    wrap_nonce, wrapped = crypto.wrap_key(new_kek, vault_key, aad)
+    data_nonce, data_ct = crypto.encrypt(vault_key, json.dumps(entries).encode("utf-8"), aad)
+
+    vault["kdf"] = kdf
+    vault["wrapped_key"] = {"nonce": _b64e(wrap_nonce), "ciphertext": _b64e(wrapped)}
+    vault["data"] = {"nonce": _b64e(data_nonce), "ciphertext": _b64e(data_ct)}
+    _write_atomic(path, vault)
