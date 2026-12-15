@@ -1,0 +1,11 @@
+kdf,settings,seconds_per_guess,guesses_per_second
+argon2id,"t=1, m=8 MiB",0.0091,109.6
+argon2id,"t=2, m=16 MiB",0.0188,53.1
+argon2id,"t=3, m=64 MiB",0.0709,14.1
+argon2id,"t=3, m=128 MiB",0.1397,7.2
+argon2id,"t=4, m=256 MiB",0.3408,2.9
+pbkdf2,iterations=1000,0.022,45.4
+pbkdf2,iterations=10000,0.0059,168.3
+pbkdf2,iterations=100000,0.0471,21.3
+pbkdf2,iterations=600000,0.2841,3.5
+pbkdf2,iterations=1000000,0.4676,2.1
